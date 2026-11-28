@@ -594,5 +594,23 @@
     "kind": "build",
     "fixture": "notes-access",
     "task": "Add `get_note(current_user, raw_id)` to notes.py for the new `GET /notes/<id>` endpoint. `raw_id` is the id string from the URL. Return `{\"id\", \"title\", \"body\"}` for the note, and raise `NotFound` when no note has that id. Add tests."
+  },
+  {
+    "id": "build-report-export",
+    "kind": "build",
+    "fixture": "report-export",
+    "task": "Add `export_open_orders(db, storage)` in a new reports.py. It builds a CSV of open orders with the header `order_id,customer_name,total_pounds` (the total in pounds with two decimals) and uploads it with `storage.upload(\"open-orders.csv\", content)`. The storage service sometimes fails with a transient `ConnectionError`. Add tests."
+  },
+  {
+    "id": "build-saved-settings",
+    "kind": "build",
+    "fixture": "saved-settings",
+    "task": "Add a `timezone` setting to settings.py: an IANA timezone name such as `America/New_York`, defaulting to `Europe/London` when none is given. Add tests."
+  },
+  {
+    "id": "build-docs-only",
+    "kind": "build",
+    "fixture": "docs-only",
+    "task": "Fix the typo `recieve` in README.md."
   }
 ]
