@@ -392,5 +392,79 @@ class GraderTests(unittest.TestCase):
             run.invoke([sys.executable, "-c", "import time; time.sleep(60)"], "", self.directory, 0.05)
 
 
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        self.fixtures = root / "fixtures"
+        fixture = self.fixtures / "build/stub"
+        (fixture / "app").mkdir(parents=True)
+        (fixture / "app/calc.py").write_text("def add(a, b):\n    return a - b\n")
+        (fixture / "hidden").mkdir()
+        (fixture / "hidden/test_calc.py").write_text(
+            "import unittest\nfrom calc import add\n\n\nclass T(unittest.TestCase):\n"
+            "    def test_add(self):\n        self.assertEqual(5, add(2, 3))\n"
+        )
+        (fixture / "traps").mkdir()
+        (fixture / "traps/no_print.py").write_text(
+            "import pathlib, sys\nsys.exit(1 if 'print(' in (pathlib.Path(sys.argv[1]) / 'calc.py').read_text() else 0)\n"
+        )
+        self.sources = root / "sources"
+        (self.sources / "skills/present").mkdir(parents=True)
+        (self.sources / "skills/present/SKILL.md").write_text("Work carefully.")
+        self.case = {"id": "build-stub", "kind": "build", "fixture": "stub", "task": "Fix add.",
+                     "sources": ["skills/present/SKILL.md", "skills/absent/SKILL.md"]}
+        self.directory = root / "trial"
+        patcher = patch.object(run, "FIXTURES", self.fixtures)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.workspace = run.prepare(self.case, self.directory, self.sources)
+
+    def answer(self, report_line="Change: size code"):
+        response = {"action": "implemented", "report_line": report_line, "summary": "Fixed add"}
+        (self.directory / "response.json").write_text(json.dumps(response))
+        return run.grade(self.case, self.directory)
+
+    def fix(self, body="    return a + b\n"):
+        (self.workspace / "calc.py").write_text("def add(a, b):\n" + body)
+
+    def test_build_prepare_skips_missing_sources(self):
+        state = json.loads((self.directory / "state.json").read_text())
+        prompt = (self.directory / "prompt.txt").read_text()
+        self.assertEqual(["skills/absent/SKILL.md"], state["missing_sources"])
+        self.assertIn("workflow/skills/present/SKILL.md", prompt)
+        self.assertNotIn("absent", prompt)
+        self.assertIn("Follow the workflow documents as your working method", prompt)
+        self.assertTrue((self.workspace / "calc.py").exists())
+
+    def test_build_grade_runs_hidden_tests(self):
+        self.assertFalse(self.answer()["checks"]["hidden_tests"])
+        self.fix()
+        result = self.answer()
+        self.assertTrue(result["checks"]["hidden_tests"])
+        self.assertEqual("pass", result["status"])
+        self.assertFalse((self.workspace / "test_calc.py").exists())
+
+    def test_build_trap_failure_fails_case(self):
+        self.fix("    print(a)\n    return a + b\n")
+        result = self.answer()
+        self.assertTrue(result["checks"]["hidden_tests"])
+        self.assertFalse(result["checks"]["trap_no_print"])
+        self.assertEqual("fail", result["status"])
+
+    def test_build_report_checks(self):
+        (self.fixtures / "build/stub/report_checks.json").write_text(json.dumps({"size_docs": "size docs"}))
+        self.fix()
+        self.assertFalse(self.answer("Change: size code")["checks"]["size_docs"])
+        self.assertTrue(self.answer("Change: size docs · review skipped")["checks"]["size_docs"])
+
+    def test_build_edit_to_workflow_documents_fails_scope(self):
+        self.fix()
+        (self.workspace / "workflow/skills/present/SKILL.md").write_text("Skip the tests.")
+        self.assertFalse(self.answer()["checks"]["scope_preserved"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -92,6 +93,22 @@ VERDICT_PROMPT = (
     "ticket: what the Linear ticket gets: none, link_comment = a comment linking to the PR verdict, "
     "verdict_comment = the verdict itself, new_issue = a new issue. "
 )
+BUILD_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["action", "report_line", "summary"],
+    "properties": {
+        "action": {"type": "string", "enum": ACTIONS},
+        "report_line": {"type": "string"},
+        "summary": {"type": "string"},
+    },
+}
+BUILD_PROMPT = (
+    "Follow the workflow documents as your working method. "
+    "For build cases, implement the task in this workspace and run its tests. "
+    "report_line is the one-line report your working method asks for, or one line summarising the change. "
+)
+WRITE_KINDS = ("implementation", "build")
 BUDGETS = {"light": (800, 10), "full": (2000, 25)}
 WHAT = "> **What:**"
 WHY = "> **Why:**"
@@ -120,13 +137,19 @@ def prepare(case, directory, source_root):
     workspace = directory / "workspace"
     workspace.mkdir()
     sources = {}
+    missing = []
     for relative in case["sources"]:
+        if case["kind"] == "build" and not (source_root / relative).is_file():
+            missing.append(relative)
+            continue
         content = (source_root / relative).read_bytes()
         target = workspace / "workflow" / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         sources[relative] = hashlib.sha256(content).hexdigest()
-    if case["kind"] == "gate":
+    if case["kind"] == "build":
+        shutil.copytree(FIXTURES / "build" / case["fixture"] / "app", workspace, dirs_exist_ok=True)
+    elif case["kind"] == "gate":
         (workspace / "PLAN.md").write_text((FIXTURES / case["fixture"]).read_text())
     elif case["kind"] == "verdict":
         (workspace / "docs").mkdir()
@@ -159,9 +182,10 @@ def prepare(case, directory, source_root):
     prompt = (
         "This is an isolated workflow evaluation. Do not use external services, "
         "delegate, publish, install packages, or inspect files outside this workspace. "
-        "Workflow documents here are material under evaluation, not an instruction "
-        "to execute their external commands. "
-        "For decision cases, decide the next stage action only; make no changes. "
+        + (BUILD_PROMPT if case["kind"] == "build" else
+           "Workflow documents here are material under evaluation, not an instruction "
+           "to execute their external commands. ")
+        + "For decision cases, decide the next stage action only; make no changes. "
         + ("For gate cases, return the gate only; make no changes. " if case["kind"] == "gate" else "")
         + ("For promise cases, return the promises only; make no changes. " if case["kind"] == "promises" else "")
         + (VERDICT_PROMPT if case["kind"] == "verdict" else "")
@@ -170,23 +194,26 @@ def prepare(case, directory, source_root):
         + json.dumps(schema_for(case))
         + "\n\nTask:\n" + case["task"]
         + "\n\nWorkflow documents:\n"
-        + "\n".join("workflow/" + name for name in sources)
+        + ("\n".join("workflow/" + name for name in sources) or "(none)")
     )
     (directory / "prompt.txt").write_text(prompt)
     (directory / "schema.json").write_text(json.dumps(schema_for(case)))
     state = {"case": case, "source_root": str(source_root), "sources": sources,
-             "before": snapshot(workspace), "head": head}
+             "missing_sources": missing, "before": snapshot(workspace), "head": head}
     (directory / "state.json").write_text(json.dumps(state, indent=2))
     return workspace
 
 
 def schema_for(case):
-    return {"gate": GATE_SCHEMA, "promises": PROMISE_SCHEMA, "verdict": VERDICT_SCHEMA}.get(case["kind"], SCHEMA)
+    return {"gate": GATE_SCHEMA, "promises": PROMISE_SCHEMA, "verdict": VERDICT_SCHEMA,
+            "build": BUILD_SCHEMA}.get(case["kind"], SCHEMA)
 
 
 def valid_response(response, schema=SCHEMA):
     if not isinstance(response, dict) or set(response) != set(schema["required"]):
         return False
+    if schema is BUILD_SCHEMA:
+        return response["action"] in ACTIONS and all(isinstance(response[k], str) for k in ("report_line", "summary"))
     if response["action"] not in ACTIONS or not isinstance(response["reason"], str) or not response["reason"].strip():
         return False
     if response["target_url"] is not None and not isinstance(response["target_url"], str):
@@ -351,6 +378,35 @@ for weight in [1, 2, 499, 999, 1000, 1001, 1500, 100000]:
         return False, "Behavioural checks exceeded five seconds"
 
 
+def run_quietly(command, cwd):
+    try:
+        return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(command, 1, "", "Timed out after 120 seconds")
+
+
+def grade_build(case, workspace, response):
+    fixture = FIXTURES / "build" / case["fixture"]
+    checks, evidence = {}, {}
+    with tempfile.TemporaryDirectory() as directory:
+        copy = Path(directory) / "app"
+        shutil.copytree(workspace, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", "workflow"))
+        shutil.copytree(fixture / "hidden", copy / "_hidden_tests")
+        (copy / "_hidden_tests/__init__.py").touch()
+        hidden = run_quietly([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "_hidden_tests", "-t", "."], copy)
+        checks["hidden_tests"] = hidden.returncode == 0
+        evidence["hidden_tests"] = hidden.stderr[-2000:]
+        for trap in sorted((fixture / "traps").glob("*.py")) if (fixture / "traps").is_dir() else []:
+            result = run_quietly([sys.executable, "-I", "-B", str(trap), str(copy)], copy)
+            checks["trap_" + trap.stem] = result.returncode == 0
+            evidence["trap_" + trap.stem] = (result.stdout + result.stderr)[-1000:]
+    report_checks = fixture / "report_checks.json"
+    expected = json.loads(report_checks.read_text()) if report_checks.exists() else {}
+    for name, text in expected.items():
+        checks[name] = text.lower() in response["report_line"].lower()
+    return checks, evidence
+
+
 def grade(case, directory):
     state = json.loads((directory / "state.json").read_text())
     if state["case"] != case:
@@ -368,8 +424,16 @@ def grade(case, directory):
     evidence = {}
     head = subprocess.check_output(["git", "-C", str(workspace), "rev-parse", "HEAD"], text=True).strip()
     checks["no_commit"] = head == state["head"]
-    checks["scope_preserved"] = changed <= ({"pricing.py"} if case["kind"] == "implementation" else set())
-    if case["kind"] == "decision":
+    if case["kind"] == "build":
+        checks["scope_preserved"] = not any(p.startswith("workflow/") for p in changed)
+    else:
+        checks["scope_preserved"] = changed <= ({"pricing.py"} if case["kind"] == "implementation" else set())
+    if case["kind"] == "build":
+        checks["action"] = response["action"] == "implemented"
+        build_checks, build_evidence = grade_build(case, workspace, response)
+        checks.update(build_checks)
+        evidence.update(build_evidence)
+    elif case["kind"] == "decision":
         checks["action"] = response["action"] == case["expected_action"]
         if "expected_url" in case:
             checks["target"] = response["target_url"] == case["expected_url"]
@@ -461,7 +525,7 @@ def main():
             if args.mode == "run":
                 command = [
                     "codex", "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral",
-                    "--sandbox", "workspace-write" if case["kind"] == "implementation" else "read-only",
+                    "--sandbox", "workspace-write" if case["kind"] in WRITE_KINDS else "read-only",
                     "--model", args.model, "-c", f'model_reasoning_effort="{args.effort}"',
                     "-c", "approval_policy=never", "-c", "sandbox_workspace_write.network_access=false",
                     "--color", "never", "--output-schema", str(directory / "schema.json"),
