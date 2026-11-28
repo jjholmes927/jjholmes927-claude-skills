@@ -19,6 +19,7 @@ All invocable as slash commands (e.g. `/ship`) or automatically by Claude from t
 | `/brag-doc` | Generate weekly brag doc entries from GitHub activity |
 | `/skill-reviewer` | Review a Claude Code skill for structural and domain quality |
 | `/newspaper` | Rewrite a draft into the newspaper model: headline, impact, detail-on-request |
+| `/writing-good-tests` | Rules for writing tests: one check per unit or component test, one journey per browser end-to-end test, no fakes of our own code |
 
 ## Available Skills
 
