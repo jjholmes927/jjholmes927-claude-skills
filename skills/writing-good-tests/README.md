@@ -29,7 +29,7 @@ It pairs with `superpowers:test-driven-development`: TDD decides when a test is 
 | Unit, integration or component test | `references/rules.md`: one check per test |
 | Browser end-to-end test | `references/e2e-rules.md`: one journey per test, checks along the way |
 | Repository testing guide disagrees | The repository's guide wins; these rules fill the gaps |
-| `wearebeam/magicnotes` | Beam's `writing-tests` skill applies instead |
+| Repository CI checks tests against its own rules | Those rules win over the repository's docs |
 
 ## Documentation
 
