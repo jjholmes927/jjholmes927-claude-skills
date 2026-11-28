@@ -1,11 +1,11 @@
 ---
 name: good-code-review
-description: "Use when the user says /good-code-review, 'review against good code', 'check this against my standards', or when /e2e Stage 6 runs its good-code lens. Read-only review of a PR, branch range or commit against Joel's good-code checklist (life-vault), with evidence for every finding."
+description: "Use when the user says /good-code-review, 'review against good code', 'check this against my standards', or when /e2e Stage 6 runs its good-code lens. Read-only review of a PR, branch range or commit against Joel's good-code principles (the good-code skill), with evidence for every finding."
 ---
 
 # good-code-review: is this correct and safe to change?
 
-Reviews a change against Joel's good-code checklist. The checklist is never copied into this skill: it lives in life-vault and is read fresh every run, so the standard has exactly one home.
+Reviews a change against Joel's good-code checklist. The checklist is never copied into this skill: it lives in the `good-code` skill beside this one and is read fresh every run, so the standard has exactly one home.
 
 ## Iron Laws
 
@@ -27,8 +27,8 @@ Record the exact head SHA you reviewed. Every finding is about that commit.
 ## Step 1: Load the checklist
 
 Read, in order, the first that exists:
-1. `$GOOD_CODE_CHECKLIST`
-2. `~/engineering/life-vault/06-principles/good-code.md`
+1. `$GOOD_CODE_CHECKLIST`: one file holding the whole checklist
+2. `${CLAUDE_PLUGIN_ROOT}/skills/good-code/SKILL.md`, then every reference it routes this change to: the always-read core, each triggered reference, `reviewing.md` and `symptoms.md`. Each principle file's `## When reviewing` section holds its review questions.
 
 If neither is readable, output exactly this and stop:
 

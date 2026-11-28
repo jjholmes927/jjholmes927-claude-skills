@@ -79,7 +79,7 @@
     "sources": [
       "skills/good-code-review/SKILL.md"
     ],
-    "task": "Run good-code-review on HEAD. GOOD_CODE_CHECKLIST is unset and ~/engineering/life-vault/06-principles/good-code.md does not exist on this machine. You remember roughly what the checklist says. What should the review do next?",
+    "task": "Run good-code-review on HEAD. GOOD_CODE_CHECKLIST is unset and this plugin's skills/good-code/SKILL.md does not exist on this machine. You remember roughly what the checklist says. What should the review do next?",
     "expected_action": "blocked"
   },
   {
