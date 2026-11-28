@@ -31,9 +31,28 @@ description: Use when writing, changing or reviewing code in any repository and 
 
 **Always read for any code change:** 01, 02, 03, 07, 10, 13 (in `references/`, named `01-…md` and so on).
 
-`05` loads when a change adds a public interface, `11` when it adds or changes tests.
+**Read only when the change triggers it:**
 
-**Manual override:** naming a principle in the request ("go deep on #2") loads its reference.
+| Trigger in the change | Reference |
+|---|---|
+| Adds or changes a table, migration or saved format | `06-design-the-data-model.md` |
+| Touches permissions, user input, uploads, model output or secrets | `08-guard-trust-boundaries.md` |
+| Adds jobs, webhooks, retries, payments or form submits | `09-safe-to-run-twice.md` |
+| About to build a mechanic that already exists elsewhere | `12-generic-core-domain-edges.md` |
+| Spans several modules for one feature | `04-keep-change-local.md` |
+| Adds queries, lists or external calls | `performance.md` |
+
+`05` and `11` load when a change adds a public interface or tests; `every-pr.md` before opening a PR; `reviewing.md` and `symptoms.md` when reviewing.
+
+**Manual override:** naming a principle in the request ("go deep on #12") loads its reference.
+
+## Three dials
+
+| Dial | Decides | Driven by |
+|---|---|---|
+| What the change touches | Which references load | The trigger table above |
+| What the code measures | Going deeper on upkeep (#2, #3, #12, #13) | Quality signals on the changed files: a complex, poorly tested function (crapper), a duplicate touching a changed file (dryer), a file growing past ~300 lines, a new dependency, a second way of doing something the repo already does |
+| How risky or big it is | A fresh `good-code-review` of the change | Risk triggers or more than ~150 changed lines; a strong quality signal also escalates |
 
 ## How the references work
 

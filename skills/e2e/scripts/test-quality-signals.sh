@@ -122,6 +122,19 @@ contains "run is recorded" '"event": "quality_signals_run"' "$(cat "$LEDGER")"
 contains "run records the counts" '"crap_30_plus": 1, "crap_10_30": 1, "duplicates": 2, "ruby_flagged": 4, "changed_code_flags": 2' "$(cat "$LEDGER")"
 contains "run records the machine name" '"host.name": "test-host"' "$(cat "$LEDGER")"
 
+echo "export const copy = 2" > app/other/copy.ts
+echo "export const fresh = 1" > app/other/fresh.ts
+: > "$TOOL_LOG"
+PATH="$TMP/all-tools:$TMP/bin" "$SUT" --worktree > /dev/null
+worktree_scored=$(grep '^crapper' "$TOOL_LOG")
+contains "worktree mode scores an uncommitted edit" "app/other/copy.ts" "$worktree_scored"
+contains "worktree mode scores an untracked file" "app/other/fresh.ts" "$worktree_scored"
+assert "worktree mode skips committed branch changes" "" "$(grep -o 'app/hooks/thing.ts' <<< "$worktree_scored")"
+: > "$TOOL_LOG"
+PATH="$TMP/all-tools:$TMP/bin" "$SUT" main > /dev/null
+assert "base mode ignores uncommitted edits" "crapper --use-existing-coverage app/hooks/thing.ts" "$(grep '^crapper' "$TOOL_LOG")"
+git checkout -q app/other/copy.ts && rm app/other/fresh.ts
+
 printf '{"scripts": {"test": "vitest --project=unit --run"}}\n' > package.json
 touch pnpm-lock.yaml
 : > "$TOOL_LOG"

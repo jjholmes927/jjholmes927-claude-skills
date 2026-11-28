@@ -3,6 +3,7 @@ set -uo pipefail
 
 usage() {
   echo "usage: quality-signals.sh <base-ref>" >&2
+  echo "       quality-signals.sh --worktree" >&2
   echo "       quality-signals.sh record <accepted> <dismissed>" >&2
   exit 2
 }
@@ -17,7 +18,8 @@ if [[ $1 == record ]]; then
   exit 0
 fi
 [[ $# -eq 1 ]] || usage
-base=$1
+base=$1 worktree=""
+[[ $1 == --worktree ]] && base=HEAD worktree=1
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "quality-signals: not a git repository" >&2; exit 0; }
 cd "$top" || exit 0
@@ -66,7 +68,30 @@ available() {
   return 1
 }
 
-if ! git diff --name-only --diff-filter=AM "$base"...HEAD > "$work/diff" 2>"$work/diff-error"; then
+changed_names() {
+  if [[ -n $worktree ]]; then
+    git diff --name-only --diff-filter=AM HEAD && git ls-files --others --exclude-standard
+  else
+    git diff --name-only --diff-filter=AM "$base"...HEAD
+  fi
+}
+
+changed_hunks() {
+  if [[ -n $worktree ]]; then
+    git diff -U0 --no-color HEAD
+  else
+    git diff -U0 --no-color "$base"...HEAD
+  fi
+}
+
+untracked_lines() {
+  [[ -n $worktree ]] || return 0
+  git ls-files --others --exclude-standard | while read -r file; do
+    printf '%s\t1\t%s\n' "$file" "$(wc -l < "$file" | tr -d ' ')"
+  done
+}
+
+if ! changed_names > "$work/diff" 2>"$work/diff-error"; then
   printf '# Quality signals\n\nNot run: could not diff against `%s` (%s).\n' "$base" "$(head -n 1 "$work/diff-error")" > "$report"
   echo "$report"
   exit 0
@@ -83,10 +108,11 @@ while read -r file; do
     *.rb|*.rake) echo "$file" >> "$work/ruby" ;;
   esac
 done < "$work/diff"
-git diff -U0 --no-color "$base"...HEAD | awk '
+changed_hunks | awk '
   /^\+\+\+ b\// {file = substr($0, 7)}
   /^@@ / {split(substr($3, 2), range, ","); count = (range[2] == "") ? 1 : range[2]; print file "\t" range[1] "\t" range[1] + (count > 0 ? count - 1 : 0)}
 ' > "$work/changed-lines"
+untracked_lines >> "$work/changed-lines"
 mark="(changed by this branch)"
 
 created=""

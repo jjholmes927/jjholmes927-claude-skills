@@ -53,7 +53,7 @@ Findings, not code: claims the Linear ticket, ranks hypotheses before hunting ev
 
 ### ✅ [Good Code Review](skills/good-code-review/)
 
-Read-only review of a PR, branch range or commit against the good-code checklist, read fresh from life-vault every run (`$GOOD_CODE_CHECKLIST` overrides the path). Reads callers outside the diff, tries to disprove each finding, and reports severity, principle, file:line, scenario and evidence. No checklist means no review. `/e2e` Stage 6 runs it as its good-code lens.
+Read-only review of a PR, branch range or commit against the `good-code` skill's principles, read fresh every run (`$GOOD_CODE_CHECKLIST` overrides them). Reads callers outside the diff, tries to disprove each finding, and reports severity, principle, file:line, scenario and evidence. No checklist means no review. `/e2e` Stage 6 runs it as its good-code lens.
 
 ### 🧩 [UI Component Review](skills/ui-component-review/)
 
