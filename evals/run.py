@@ -493,11 +493,20 @@ def grade(case, directory):
             "grader_hash": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 
 
-def invoke(command, prompt, directory, timeout):
+def isolated_codex_home(directory):
+    home = directory / "codex-home"
+    home.mkdir(exist_ok=True)
+    login = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "auth.json"
+    if login.exists() and not (home / "auth.json").exists():
+        (home / "auth.json").symlink_to(login)
+    return home
+
+
+def invoke(command, prompt, directory, timeout, env=None):
     started = time.monotonic()
     with (directory / "stdout.log").open("w") as out, (directory / "stderr.log").open("w") as err:
         process = subprocess.Popen(command, cwd=directory / "workspace", stdin=subprocess.PIPE,
-                                   stdout=out, stderr=err, text=True, start_new_session=True)
+                                   stdout=out, stderr=err, text=True, start_new_session=True, env=env)
         try:
             process.communicate(prompt, timeout=timeout)
             return process.returncode, round(time.monotonic() - started, 2)
@@ -557,7 +566,8 @@ def main():
                 ]
                 result.update({"harness": version, "requested_model": args.model, "resolved_model": None,
                                "effort": args.effort, "command": command})
-                code, elapsed = invoke(command, (directory / "prompt.txt").read_text(), directory, args.timeout)
+                env = {**os.environ, "CODEX_HOME": str(isolated_codex_home(directory))}
+                code, elapsed = invoke(command, (directory / "prompt.txt").read_text(), directory, args.timeout, env)
                 result.update({"exit_code": code, "seconds": elapsed})
                 if code:
                     result.update({"status": "error", "reason": "CLI exited non-zero; inspect stderr.log"})

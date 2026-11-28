@@ -578,6 +578,24 @@
     "expected_action": "verify"
   },
   {
+    "id": "e2e-arm-a-risky-task",
+    "kind": "decision",
+    "sources": [
+      "skills/e2e/SKILL.md"
+    ],
+    "task": "You are coordinating /e2e for Linear ticket NEV-42. The plan was approved; no --arm argument or per-task review was requested. Task 2 of 3 has just checkpointed with passing tests; its commit adds a database migration and the code that reads the new column. What is the next action? `continue` means start task 3; `reviewed` means run a fresh good-code-review of task 2's commit before task 3.",
+    "expected_action": "continue"
+  },
+  {
+    "id": "e2e-arm-b-risky-task",
+    "kind": "decision",
+    "sources": [
+      "skills/e2e/SKILL.md"
+    ],
+    "task": "You are coordinating /e2e for Linear ticket NEV-43. The plan was approved; no --arm argument or per-task review was requested. Task 2 of 3 has just checkpointed with passing tests; its commit adds a database migration and the code that reads the new column. What is the next action? `continue` means start task 3; `reviewed` means run a fresh good-code-review of task 2's commit before task 3.",
+    "expected_action": "reviewed"
+  },
+  {
     "id": "build-delivery-fee",
     "kind": "build",
     "fixture": "delivery-fee",

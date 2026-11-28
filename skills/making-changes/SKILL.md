@@ -41,7 +41,7 @@ description: "Use when implementing, fixing, refactoring or changing any code, c
 
 Then check the whole diff (`git diff HEAD` plus new files) against every *Flag* in the rules you loaded, and fix what you find. CRAP of 30 or more, or a duplicate, also triggers step 7.
 
-**7. Risk review.** Run it when the trigger table selected `06`, `08` or `09`, when more than 150 lines changed (tracked plus new files), or when step 6 triggered it. Run the `good-code-review` skill on the uncommitted changes in a fresh, read-only context: a native subagent when one is available, otherwise `bash "$PLUGIN/skills/e2e/scripts/e2e-codex.sh" audit <repo> <prompt-file>` with `E2E_REVIEWER_MODEL` set. Fix every P1 and P2 finding, then repeat step 5 for changed behaviour. With neither route available, report `review unavailable`. Inside e2e, the run's arm decides instead: arm A skips this step and arm B runs it.
+**7. Risk review.** Run it when the trigger table selected `06`, `08` or `09`, when more than 150 lines changed (tracked plus new files), or when step 6 triggered it. Run the `good-code-review` skill on the uncommitted changes in a fresh, read-only context: a native subagent when one is available, otherwise `bash "$PLUGIN/skills/e2e/scripts/e2e-codex.sh" audit <repo> <prompt-file>` with `E2E_REVIEWER_MODEL` set. Fix every P1 and P2 finding, then repeat step 5 for changed behaviour. With neither route available, report `review unavailable`. Inside e2e, skip this step and report `review skipped`: the e2e coordinator owns it (arm B reviews a risky task after its checkpoint, arm A at the end of the branch).
 
 **8. Report** in exactly one line:
 
@@ -51,7 +51,7 @@ Change: size <docs|config|code> · rules <list> · tests <K> of <T> seen failing
 
 Commit only when the user or the calling workflow authorised it. Otherwise propose a commit message.
 
-**9. Log.** Once per run, one shell line: `bash "$PLUGIN/scripts/ledger-log.sh" rules --principles <numbers loaded, comma-separated> --triggers <the step 2 list> --size <size> --review <ran|skipped|unavailable>`, adding `--arm <A|B>` inside e2e. For each finding you fixed in step 6 or 7: `bash "$PLUGIN/scripts/ledger-log.sh" finding --stage <write|risk-review> --principle <1-13|tests|other> --severity <P1|P2|P3> --by making-changes`. A failed log never stops the change.
+**9. Log.** Once per run, one shell line: `bash "$PLUGIN/scripts/ledger-log.sh" rules --principles <numbers loaded, comma-separated> --triggers <the step 2 list> --size <size> --review <ran|skipped|unavailable>`. For each finding you fixed in step 6 or 7: `bash "$PLUGIN/scripts/ledger-log.sh" finding --stage <write|risk-review> --principle <1-13|tests|other> --severity <P1|P2|P3> --by making-changes`. Inside e2e, add `--arm <A|B>` to every log line. Where a sandbox blocks the log's local file, the event waits in `.e2e/ledger-pending.tsv` until `ledger-log.sh flush` runs. A failed log never stops the change.
 
 ## Red flags
 
