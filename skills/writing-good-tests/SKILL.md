@@ -1,6 +1,6 @@
 ---
 name: writing-good-tests
-description: Use when writing, changing, fixing, reviewing or planning tests in any repository, including the failing-test step of test-driven development and the test for a bug fix. Covers unit, integration and component tests (Vitest or Jest `*.test.ts(x)` / `*.spec.ts(x)`, RSpec `_spec.rb`, pytest `test_*.py`) and browser end-to-end tests (Playwright, Cypress, Capybara system specs). Not in wearebeam/magicnotes, where Beam's writing-tests skill applies.
+description: Use when writing, changing, fixing, reviewing or planning tests in any repository, including the failing-test step of test-driven development and the test for a bug fix. Covers unit, integration and component tests (Vitest or Jest `*.test.ts(x)` / `*.spec.ts(x)`, RSpec `_spec.rb`, pytest `test_*.py`) and browser end-to-end tests (Playwright, Cypress, Capybara system specs).
 ---
 
 # Writing good tests
@@ -17,8 +17,6 @@ Rules for what to test, how to name and structure it, and how much each test che
 The split matters for how much one test checks. A unit, integration or component test checks one thing. A browser end-to-end test follows one user journey and may check several things along it.
 
 **Out of scope:** shared setup such as factories, fixtures and support helpers. The repository's own guides cover those.
-
-**In `wearebeam/magicnotes`, stop here.** Beam's `writing-tests` skill owns tests in that repository.
 
 ## Alongside test-driven development
 
@@ -43,3 +41,5 @@ Rewording a title, or changing setup, a stub or an assertion in place, counts as
 ## Which rules win
 
 **The repository's own testing guide wins** where it disagrees (a CONTRIBUTING file, `docs/testing*`, or its agent rules file), because tests should match the house style. These rules fill every gap that guide leaves.
+
+When a repository's CI checks tests against its own rules, those rules win over the repository's docs.
