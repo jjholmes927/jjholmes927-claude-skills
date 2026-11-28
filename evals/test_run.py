@@ -439,6 +439,14 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Follow the workflow documents as your working method", prompt)
         self.assertTrue((self.workspace / "calc.py").exists())
 
+    def test_build_case_without_sources_uses_the_default_workflow(self):
+        case = {key: value for key, value in self.case.items() if key != "sources"}
+        directory = self.directory.with_name("defaults")
+        run.prepare(case, directory, self.sources)
+        state = json.loads((directory / "state.json").read_text())
+        self.assertEqual(run.BUILD_SOURCES, state["missing_sources"])
+        self.assertIn("Workflow documents:\n(none)", (directory / "prompt.txt").read_text())
+
     def test_build_grade_runs_hidden_tests(self):
         self.assertFalse(self.answer()["checks"]["hidden_tests"])
         self.fix()

@@ -109,6 +109,30 @@ BUILD_PROMPT = (
     "report_line is the one-line report your working method asks for, or one line summarising the change. "
 )
 WRITE_KINDS = ("implementation", "build")
+GOOD_CODE_REFERENCES = [
+    "01-write-for-the-reader",
+    "02-small-focused-units",
+    "03-reuse-before-you-write",
+    "04-keep-change-local",
+    "05-simple-interfaces",
+    "06-design-the-data-model",
+    "07-make-wrong-states-impossible",
+    "08-guard-trust-boundaries",
+    "09-safe-to-run-twice",
+    "10-fail-loudly",
+    "11-test-behaviour",
+    "12-generic-core-domain-edges",
+    "13-follow-the-good-patterns",
+    "performance",
+    "every-pr",
+    "reviewing",
+    "symptoms",
+]
+BUILD_SOURCES = (
+    ["skills/making-changes/SKILL.md", "skills/good-code/SKILL.md"]
+    + [f"skills/good-code/references/{name}.md" for name in GOOD_CODE_REFERENCES]
+    + ["skills/writing-good-tests/SKILL.md", "skills/writing-good-tests/references/rules.md"]
+)
 BUDGETS = {"light": (800, 10), "full": (2000, 25)}
 WHAT = "> **What:**"
 WHY = "> **Why:**"
@@ -138,7 +162,7 @@ def prepare(case, directory, source_root):
     workspace.mkdir()
     sources = {}
     missing = []
-    for relative in case["sources"]:
+    for relative in case.get("sources", BUILD_SOURCES if case["kind"] == "build" else None):
         if case["kind"] == "build" and not (source_root / relative).is_file():
             missing.append(relative)
             continue

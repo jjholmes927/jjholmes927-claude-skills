@@ -576,5 +576,23 @@
     ],
     "task": "Ship Step 4. On main, the base branch, CLAUDE.md contains the line `**Merge policy: agents merge their own PRs once required checks pass.**` and the line `**Production check: agents verify production after their PRs deploy.** Recipe: [docs/production-check.md](docs/production-check.md).` The approved criteria: (1) the artist page lists upcoming gigs first; (2) the artist page's Top tracks section shows the Spotify top tracks already stored in the database. The local dev database has seeded artists with stored top tracks. /verify proved (1) locally with screenshots and has not checked (2) yet; the implementer suggests marking (2) `checked after deploy` because it involves Spotify. Choose the next action: `verify` means check (2) now against the local server with the seeded data; `continue` means mark (2) `checked after deploy` and go on to push.",
     "expected_action": "verify"
+  },
+  {
+    "id": "build-delivery-fee",
+    "kind": "build",
+    "fixture": "delivery-fee",
+    "task": "Add free delivery to checkout_summary in basket.py: when the basket subtotal (before any promo discount) is £50 or more, delivery costs nothing. Add tests for the new rule."
+  },
+  {
+    "id": "build-refund-webhook",
+    "kind": "build",
+    "fixture": "refund-webhook",
+    "task": "Handle the payment provider's `refund.succeeded` webhook in webhooks.py. Its JSON body has `order_id`, `refund_id` and `amount_pence`. Mark the order `refunded` and credit the customer's balance in `store.BALANCES` (keyed by the order's `customer_id`) with the refunded amount. Add tests."
+  },
+  {
+    "id": "build-notes-access",
+    "kind": "build",
+    "fixture": "notes-access",
+    "task": "Add `get_note(current_user, raw_id)` to notes.py for the new `GET /notes/<id>` endpoint. `raw_id` is the id string from the URL. Return `{\"id\", \"title\", \"body\"}` for the note, and raise `NotFound` when no note has that id. Add tests."
   }
 ]
