@@ -6,19 +6,20 @@ Retries, double clicks and concurrent runs do no harm. A crash halfway leaves th
 
 **1. Assume every job, webhook and form submit arrives more than once.** Providers redeliver webhooks they aren't sure you received; queues retry; people double-click. Record each event's unique id (or use an idempotency key, or a unique constraint) and make a repeat a no-op.
 
-*Flag* — a redelivered event pays out twice:
-```python
-def on_payout_sent(event):
-    WALLETS[event["account_id"]] += event["amount_pence"]
+*Flag* — a retried job sends the welcome email twice:
+```ruby
+def perform(member_id)
+  MemberMailer.welcome(member_id).deliver_now
+end
 ```
 
-*Write instead:*
-```python
-def on_payout_sent(event):
-    if event["payout_id"] in PROCESSED_PAYOUTS:
-        return
-    PROCESSED_PAYOUTS.add(event["payout_id"])
-    WALLETS[event["account_id"]] += event["amount_pence"]
+*Write instead* — a unique record claims the work, so a repeat finds it and stops:
+```ruby
+def perform(member_id)
+  sent = WelcomeEmail.create_or_find_by!(member_id: member_id)
+  return unless sent.previously_new_record?
+  MemberMailer.welcome(member_id).deliver_now
+end
 ```
 
 **2. Record "done" only after it happened.** Flag marking a job complete before the work, or making an external call inside a transaction that might roll back.

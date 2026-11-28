@@ -79,3 +79,7 @@
 
 - **Saturated traps:** 11 of 15 code traps are avoided in every baseline run, so they can only catch regressions, not show gains. Harder fixtures are needed to measure those principles on this model.
 - **Discriminating checks:** `trap_magic_threshold` (#1), `trap_duplicate_delivery` (#9), and the docs-only report checks (`size_docs`, `no_review`), which need `making-changes`.
+
+## Isolated rerun
+
+The same day, rerun with Codex given a home holding only the login (no personal `AGENTS.md`, skills or config): identical pass rates, except `trap_duplicate_delivery` at 0/5 instead of 1/5. Mean seconds 19–72. So the saturation comes from the model, not from personal instructions.

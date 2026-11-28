@@ -13,6 +13,8 @@ usage: ledger-log.sh finding --stage <write|risk-review|e2e-review|ci|bot|human-
        ledger-log.sh rules --principles <csv> --triggers <csv> --size <docs|config|code>
                            --review <ran|skipped|unavailable> [--arm <A|B>]
        ledger-log.sh e2e-run --arm <A|B> --ticket <id|none>
+       ledger-log.sh e2e-done --arm <A|B> --ticket <id|none> --minutes <n> [--tokens <n>]
+       ledger-log.sh flush
 EOF
   exit 2
 }
@@ -26,7 +28,7 @@ valid() {
     size=docs|size=config|size=code) ;;
     review=ran|review=skipped|review=unavailable) ;;
     arm=A|arm=B) ;;
-    pr=*) [[ $value =~ ^[0-9]+$ ]] ;;
+    pr=*|minutes=*|tokens=*) [[ $value =~ ^[0-9]+$ ]] ;;
     principles=*|triggers=*|ticket=*|by=*) [[ -n $value && $value =~ ^[A-Za-z0-9:,._/-]+$ ]] ;;
     *) return 1 ;;
   esac
@@ -61,17 +63,54 @@ context() {
   printf '%s\n' "branch=${branch:-none}" "harness=${E2E_HARNESS:-unknown}"
 }
 
+state_writable() {
+  mkdir -p "$STATE_DIR" 2>/dev/null && : >> "$STATE_DIR/ledger.tsv" 2>/dev/null
+}
+
+pending_file() {
+  local top exclude
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "${TMPDIR:-/tmp}/ledger-pending.tsv"; return; }
+  mkdir -p "$top/.e2e" 2>/dev/null
+  exclude=$(git rev-parse --git-path info/exclude)
+  grep -qxF .e2e/ "$exclude" 2>/dev/null || printf '.e2e/\n' >> "$exclude" 2>/dev/null
+  echo "$top/.e2e/ledger-pending.tsv"
+}
+
+record() {
+  if state_writable; then
+    emit "$@" >/dev/null 2>&1
+    return 0
+  fi
+  local IFS=$'\t'
+  printf '%s\n' "$*" >> "$(pending_file)" 2>/dev/null
+  return 0
+}
+
+flush() {
+  local file line
+  file=$(pending_file)
+  [[ -f $file ]] && state_writable || exit 0
+  while IFS= read -r line; do
+    IFS=$'\t' read -r -a args <<< "$line"
+    emit "${args[@]}" >/dev/null 2>&1
+  done < "$file"
+  rm -f "$file"
+  exit 0
+}
+
 [[ $# -ge 1 ]] || usage
 command=$1
 shift
 case "$command" in
+  flush) flush ;;
   finding) parse "stage principle severity pr arm by" "stage principle severity" "$@"; event=finding ;;
   rules) parse "principles triggers size review arm" "principles triggers size review" "$@"; event=rules_loaded
          fields+=("good_code_version=$(plugin_version)") ;;
   e2e-run) parse "arm ticket" "arm ticket" "$@"; event=e2e_run ;;
+  e2e-done) parse "arm ticket minutes tokens" "arm ticket minutes" "$@"; event=e2e_done ;;
   *) usage ;;
 esac
 
 while IFS= read -r pair; do fields+=("$pair"); done < <(context)
-emit "$event" "${fields[@]}" >/dev/null 2>&1
+record "$event" "${fields[@]}"
 exit 0

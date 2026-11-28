@@ -386,6 +386,27 @@ class GraderTests(unittest.TestCase):
         self.assertEqual(10, results[self.case["id"]]["seconds"])
         self.assertEqual("fail", results["other-trial"]["status"])
 
+    def test_run_uses_a_codex_home_holding_only_the_login(self):
+        personal = Path(self.temp.name) / "personal-codex"
+        personal.mkdir()
+        (personal / "auth.json").write_text("{}")
+        (personal / "AGENTS.md").write_text("Joel's global rules")
+        seen = {}
+
+        def fake_invoke(command, prompt, directory, timeout, env=None):
+            home = Path(env["CODEX_HOME"])
+            seen["files"] = sorted(p.name for p in home.iterdir())
+            seen["home"] = home
+            return 1, 0.1
+
+        argv = ["run.py", "run", "--case", "pending-approval", "--model", "m", "--output", str(Path(self.temp.name) / "out")]
+        with patch.object(sys, "argv", argv), patch.dict(run.os.environ, {"CODEX_HOME": str(personal)}), \
+                patch.object(run.subprocess, "check_output", return_value="codex 1.0"), \
+                patch.object(run, "invoke", fake_invoke), contextlib.redirect_stdout(io.StringIO()):
+            run.main()
+        self.assertEqual(["auth.json"], seen["files"])
+        self.assertNotEqual(personal, seen["home"])
+
     def test_timeout_terminates_the_local_process(self):
         self.prepare("pending-approval")
         with self.assertRaises(subprocess.TimeoutExpired):
