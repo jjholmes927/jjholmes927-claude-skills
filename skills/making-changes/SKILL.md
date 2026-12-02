@@ -23,7 +23,7 @@ description: "Use when implementing, fixing, refactoring or changing any code, c
 
 **2. Load rules.** Read `$PLUGIN/skills/good-code/SKILL.md`, its always-read core references, and every reference its trigger table selects for this change. Keep the list for step 8: `core`, plus one `touches:<what>` per triggered reference (for example `core,touches:webhook`).
 
-**3. Tests first.** For a behaviour change, read the `writing-good-tests` skill before writing any test, and follow superpowers `test-driven-development` when it's installed: write the failing test and watch it fail for the reason you expect. Count the new tests (T) and how many you saw fail (K).
+**3. Tests first.** For a behaviour change, read the `writing-good-tests` skill before writing any test, then follow its test-first cycle: write the failing test and watch it fail for the reason you expect before writing the code. Count the new tests (T) and how many you saw fail (K).
 
 **4. Smallest change.** Follow the `ponytail` skill when it's installed: the least code that fully solves the task, reusing what already exists. Never cut validation, error handling, security or accessibility to make it smaller.
 

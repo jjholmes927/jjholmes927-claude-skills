@@ -20,7 +20,7 @@ It starts on its own when an agent writes, changes, reviews or plans Vitest, Jes
 2. **Reads the rules and lists titles first,** before writing test code.
 3. **Writes according to the rules,** then checks every changed test file against them before finishing.
 
-It pairs with `superpowers:test-driven-development`: TDD decides when a test is written, this skill decides what it looks like.
+It also owns the test-first cycle: each new test is seen failing for the expected reason before the code is written.
 
 ## Key Patterns
 

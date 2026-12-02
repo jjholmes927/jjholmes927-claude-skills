@@ -10,7 +10,7 @@ Reviews the development workflow the way production gets reviewed: measured evid
 ## When NOT to use
 
 - A single tool question → answer it, with a live probe.
-- One broken helper → superpowers:systematic-debugging.
+- One broken helper → `investigate`.
 - A one-off friction → a fix or a ticket, not a review.
 - "Should I adopt tool X?" → a live probe plus the standing build-vs-adopt verdicts.
 
