@@ -18,9 +18,15 @@ The split matters for how much one test checks. A unit, integration or component
 
 **Out of scope:** shared setup such as factories, fixtures and support helpers. The repository's own guides cover those.
 
-## Alongside test-driven development
+## Test first
 
-`superpowers:test-driven-development` decides **when** tests are written: a failing test first, then the code. This skill decides **what each test looks like**. Use both. List every title here first, then let the TDD cycle take them one at a time.
+For a behaviour change, write each test before the code it covers:
+
+1. **Run it and watch it fail** for the reason you expect: the behaviour is missing, not a typo or broken setup. A test you never saw fail proves nothing.
+2. **Write the least code that makes it pass,** then run it again.
+3. **Run the project's whole suite** before calling the change done, and name any failure in your report, even one you didn't cause.
+
+List every title first (below), then take the tests through this cycle one at a time.
 
 ## How to write the tests
 

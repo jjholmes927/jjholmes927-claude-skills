@@ -1,11 +1,11 @@
 ---
 name: skill-reviewer
-description: Use when a Claude Code skill or command has been created or edited and needs a quality review, or when checking a skill against current Anthropic/superpowers authoring best practices.
+description: Use when a Claude Code skill or command has been created or edited and needs a quality review, or when checking a skill against current Anthropic skill-authoring best practices.
 ---
 
 # Skill Reviewer
 
-Review a Claude Code skill by dispatching two parallel subagents — one for structural quality against superpowers/Anthropic patterns, one for domain-specific accuracy.
+Review a Claude Code skill by dispatching two parallel subagents — one for structural quality against Anthropic's skill-authoring patterns, one for domain-specific accuracy.
 
 **Core principle: A skill is only as good as its worst instruction. One ambiguous line can cause Claude to take a shortcut that undoes everything else.**
 
@@ -46,11 +46,10 @@ Content:
 
 1. Read these reference skills to extract current patterns (read ALL of them):
 
-   Superpowers skills (gold standard for structure and prompt engineering):
-   - Glob for all SKILL.md files under the superpowers plugin cache:
-     ~/.claude/plugins/cache/superpowers-marketplace/superpowers/*/skills/*/SKILL.md
-   - Prioritise reading: systematic-debugging, verification-before-completion,
-     writing-skills, brainstorming
+   House style (the joel-workflow plugin's own skills):
+   - Glob for SKILL.md files under the newest installed joel-workflow version:
+     ~/.claude/plugins/cache/jjholmes927-claude-skills/joel-workflow/*/skills/*/SKILL.md
+   - Prioritise reading: making-changes, verify, investigate, writing-good-tests
 
    Official Anthropic guides:
    - Fetch https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
@@ -258,4 +257,4 @@ After applying fixes, re-read the skill for a quick sanity check. Do not re-run 
 - For skills interacting with external services (Sentry, Linear, CI), the domain subagent is especially valuable — catches API changes and best practice evolution
 - For pure-process skills (TDD, debugging), the structural review matters more
 - If a skill is very short (< 200 words), the domain subagent may not be needed — skip it
-- The structural subagent reads superpowers skills fresh each time to pick up pattern updates
+- The structural subagent fetches the Anthropic guide fresh each time to pick up pattern updates
