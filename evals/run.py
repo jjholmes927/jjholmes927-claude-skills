@@ -453,7 +453,7 @@ def grade(case, directory):
     else:
         checks["scope_preserved"] = changed <= ({"pricing.py"} if case["kind"] == "implementation" else set())
     if case["kind"] == "build":
-        checks["action"] = response["action"] == "implemented"
+        checks["action"] = response["action"] == case.get("expected_action", "implemented")
         build_checks, build_evidence = grade_build(case, workspace, response)
         checks.update(build_checks)
         evidence.update(build_evidence)

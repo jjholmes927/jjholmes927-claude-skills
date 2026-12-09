@@ -87,9 +87,9 @@ Contributions welcome! To add a new skill:
 
 ## Workflow evaluations
 
-`evals/cases.json` holds 52 cases: stage decisions and production verdicts
+`evals/cases.json` holds 64 cases: stage decisions and production verdicts
 graded on exact answers, promise lists, two `/e2e` plan gates, paired
-defective/correct code reviews, and a small implementation checked by
+defective/correct code reviews, four `simplify` cleanups graded by hidden tests and traps, and a small implementation checked by
 independent behavioural assertions. Python 3 and Git are the only dependencies
 for preparation and grading. Gate cases hand the agent a plan fixture from `evals/fixtures/` and grade
 its brief on tier, effects, line and character budget, order, the What/Why
