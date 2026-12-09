@@ -12,7 +12,7 @@ State lives in `~/.claude/cos/`: `sources.md` (rosters, timezone, scope — edit
 
 ## Collect — read-only, metadata before bodies
 
-Read `~/.claude/cos/sources.md` and `ledger.md` first. Resolve the GitHub login via `gh api user --jq .login` (brag-doc convention); on auth failure report `gh auth login` as the fix — never render it as a quiet empty source. Load deferred MCP schemas in ONE call:
+Read `~/.claude/cos/sources.md` and `ledger.md` first. Resolve the GitHub login via `gh api user --jq .login`; on auth failure report `gh auth login` as the fix — never render it as a quiet empty source. Load deferred MCP schemas in ONE call:
 
 `ToolSearch("select:mcp__claude_ai_Google_Calendar__list_events,mcp__claude_ai_Gmail__search_threads,mcp__claude_ai_Slack__slack_search_public_and_private,mcp__linear-server__list_issues")`
 

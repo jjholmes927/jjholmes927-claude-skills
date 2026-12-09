@@ -16,7 +16,6 @@ All invocable as slash commands (e.g. `/ship`) or automatically by Claude from t
 | `/verify` | Evidence-based verification of any change — routes UI to /verify-ui; telemetry, APIs and jobs get real invocations and read-backs |
 | `/verify-ui` | UI arm of /verify — prove a UI flow in a real browser via agent-browser (localhost or staging) |
 | `/pick-up-linear-ticket` | Claim a Linear ticket and set up a branch to start implementation |
-| `/brag-doc` | Generate weekly brag doc entries from GitHub activity |
 | `/skill-reviewer` | Review a Claude Code skill for structural and domain quality |
 | `/newspaper` | Rewrite a draft into the newspaper model: headline, impact, detail-on-request |
 | `/writing-good-tests` | Rules for writing tests: one check per unit or component test, one journey per browser end-to-end test, no fakes of our own code |
@@ -25,28 +24,9 @@ All invocable as slash commands (e.g. `/ship`) or automatically by Claude from t
 
 ## Available Skills
 
-### 📋 [Guideline Refresher](skills/guideline-refresher/)
-
-Auto-refresh coding guidelines based on codebase patterns, PR reviews, and approved code.
-
-**What it does:** Analyzes your git history, merged PRs, and review comments to generate evidence-based coding guidelines that reflect your actual practices—not outdated documentation.
-
-**Perfect for:**
-- Keeping guidelines current after migrations or refactorings
-- Documenting actual team patterns from approved code
-- Generating area-specific rules (frontend, backend, utils, etc.)
-
-**Links:**
-- 📖 [Full Documentation](skills/guideline-refresher/README.md)
-- 🚀 [Usage Examples](EXAMPLES.md)
-
 ### 🚢 [E2E](skills/e2e/)
 
 Full delivery pipeline: Claude/Fable plans with one approval gate, codex/Sol implements each task headlessly with graded reasoning effort, quality signals (crapper, dryer, rubycritic) whose hits in changed code are fixed by a branch review with good-code and Ponytail lenses merged into one fix loop, then ship to PR with CI watch.
-
-### 🌊 [Kandev Orchestrate](skills/kandev-orchestrate/)
-
-Coordinates multi-ticket, multi-repo implementation waves across independent Kandev sessions. Manages topological dependencies (`blocked_by` + `start_when_unblocked`), provisions isolated git worktrees via `exec-worktree`, honors the two human approval gates (plan approval and PR merge), and presents a real-time status dashboard. Replaces legacy tmux `orchestrating-lanes`.
 
 ### 🔍 [Investigate](skills/investigate/)
 
@@ -91,20 +71,6 @@ PR bodies a reviewer absorbs in 30 seconds: What / Why with 3-bullet section cap
 git clone https://github.com/jjholmes927/jjholmes927-claude-skills.git
 cd jjholmes927-claude-skills
 ./install.sh
-```
-
-## Quick Start
-
-Once installed, skills work automatically:
-
-```
-You: "Refresh guidelines for frontend/components"
-Claude: [Uses guideline-refresher skill automatically]
-```
-
-Or run directly from command line:
-```bash
-~/.claude/skills/guideline-refresher/refresh.sh --area frontend/components
 ```
 
 ## Contributing
