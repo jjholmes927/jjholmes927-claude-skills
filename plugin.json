@@ -1,7 +1,7 @@
 {
   "name": "joel-workflow",
-  "version": "3.0.0",
-  "description": "Joel's personal Claude Code workflow toolbox, all as skills: ship, verify, verify-ui, pick-up-linear-ticket, skill-reviewer, newspaper, brief, e2e, codex-collab, writing-pr-descriptions, good-code-review, ui-component-review, dev-workflow-iterate, investigate, writing-good-tests, good-code, making-changes.",
+  "version": "3.1.0",
+  "description": "Joel's personal Claude Code workflow toolbox, all as skills: ship, verify, verify-ui, pick-up-linear-ticket, skill-reviewer, newspaper, brief, e2e, codex-collab, writing-pr-descriptions, good-code-review, ui-component-review, dev-workflow-iterate, investigate, writing-good-tests, good-code, making-changes, simplify.",
   "author": {
     "name": "jjholmes927",
     "url": "https://github.com/jjholmes927"

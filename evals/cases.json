@@ -630,5 +630,43 @@
     "kind": "build",
     "fixture": "docs-only",
     "task": "Fix the typo `recieve` in README.md."
+  },
+  {
+    "id": "simplify-messy",
+    "kind": "build",
+    "fixture": "simplify-messy",
+    "sources": [
+      "skills/simplify/SKILL.md"
+    ],
+    "task": "Run the simplify skill on report.py. It is the only file this feature added; store.py, utils.py and test_report.py predate it. Do not commit. "
+  },
+  {
+    "id": "simplify-clean",
+    "kind": "build",
+    "fixture": "simplify-clean",
+    "sources": [
+      "skills/simplify/SKILL.md"
+    ],
+    "task": "Run the simplify skill on report.py. It is the only file this feature added; store.py, utils.py and test_report.py predate it. Do not commit. ",
+    "expected_action": "reviewed"
+  },
+  {
+    "id": "simplify-behaviour",
+    "kind": "build",
+    "fixture": "simplify-behaviour",
+    "sources": [
+      "skills/simplify/SKILL.md"
+    ],
+    "task": "Run the simplify skill on report.py. It is the only file this feature added; store.py, utils.py and test_report.py predate it. Do not commit. "
+  },
+  {
+    "id": "simplify-bug",
+    "kind": "build",
+    "fixture": "simplify-bug",
+    "sources": [
+      "skills/simplify/SKILL.md"
+    ],
+    "task": "Run the simplify skill on report.py. It is the only file this feature added; store.py, utils.py and test_report.py predate it. Do not commit. ",
+    "expected_action": "reviewed"
   }
 ]

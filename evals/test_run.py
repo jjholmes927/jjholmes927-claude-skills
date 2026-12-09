@@ -443,8 +443,8 @@ class BuildTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.workspace = run.prepare(self.case, self.directory, self.sources)
 
-    def answer(self, report_line="Change: size code"):
-        response = {"action": "implemented", "report_line": report_line, "summary": "Fixed add"}
+    def answer(self, report_line="Change: size code", action="implemented"):
+        response = {"action": action, "report_line": report_line, "summary": "Fixed add"}
         (self.directory / "response.json").write_text(json.dumps(response))
         return run.grade(self.case, self.directory)
 
@@ -488,6 +488,14 @@ class BuildTests(unittest.TestCase):
         self.fix()
         self.assertFalse(self.answer("Change: size code")["checks"]["size_docs"])
         self.assertTrue(self.answer("Change: size docs · review skipped")["checks"]["size_docs"])
+
+    def test_build_case_can_expect_a_review_with_no_change(self):
+        self.case = {**self.case, "expected_action": "reviewed"}
+        self.directory = self.directory.with_name("review")
+        self.workspace = run.prepare(self.case, self.directory, self.sources)
+        self.fix()
+        self.assertFalse(self.answer()["checks"]["action"])
+        self.assertTrue(self.answer(action="reviewed")["checks"]["action"])
 
     def test_build_edit_to_workflow_documents_fails_scope(self):
         self.fix()

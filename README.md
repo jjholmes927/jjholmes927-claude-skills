@@ -21,6 +21,7 @@ All invocable as slash commands (e.g. `/ship`) or automatically by Claude from t
 | `/writing-good-tests` | Rules for writing tests: one check per unit or component test, one journey per browser end-to-end test, no fakes of our own code |
 | `/making-changes` | The loop for every non-research change: size it, load good-code rules, tests first, smallest change, verify, self-check with quality signals, a fresh review when risky, one report line |
 | `/good-code` | Joel's 13 ranked good-code principles, with rules for writing and questions for reviewing; core ones load for every change, the rest when a change triggers them |
+| `/simplify` | Cleanup-only pass on changed code: reuse, simplification, efficiency and abstraction level, with fixes applied and checks rerun; ship runs it before every push |
 
 ## Available Skills
 
@@ -86,9 +87,9 @@ Contributions welcome! To add a new skill:
 
 ## Workflow evaluations
 
-`evals/cases.json` holds 52 cases: stage decisions and production verdicts
+`evals/cases.json` holds 64 cases: stage decisions and production verdicts
 graded on exact answers, promise lists, two `/e2e` plan gates, paired
-defective/correct code reviews, and a small implementation checked by
+defective/correct code reviews, four `simplify` cleanups graded by hidden tests and traps, and a small implementation checked by
 independent behavioural assertions. Python 3 and Git are the only dependencies
 for preparation and grading. Gate cases hand the agent a plan fixture from `evals/fixtures/` and grade
 its brief on tier, effects, line and character budget, order, the What/Why
