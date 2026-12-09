@@ -21,6 +21,7 @@ All invocable as slash commands (e.g. `/ship`) or automatically by Claude from t
 | `/writing-good-tests` | Rules for writing tests: one check per unit or component test, one journey per browser end-to-end test, no fakes of our own code |
 | `/making-changes` | The loop for every non-research change: size it, load good-code rules, tests first, smallest change, verify, self-check with quality signals, a fresh review when risky, one report line |
 | `/good-code` | Joel's 13 ranked good-code principles, with rules for writing and questions for reviewing; core ones load for every change, the rest when a change triggers them |
+| `/simplify` | Cleanup-only pass on changed code: reuse, simplification, efficiency and abstraction level, with fixes applied and checks rerun; ship runs it before every push |
 
 ## Available Skills
 
