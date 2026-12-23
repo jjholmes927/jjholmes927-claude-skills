@@ -31,9 +31,12 @@ List every title first (below), then take the tests through this cycle one at a 
 ## How to write the tests
 
 1. **Read the rules.** Read the rules file for each kind of test you will touch before planning or writing any test. Do not write tests from memory.
-2. **Titles first.** Before writing test code, list each new test as its `describe` / `context` / `it` / `test` titles, in the plan if there is one. Check the titles against the naming and structure rules before going on.
+2. **Titles first.** Before writing test code, list each new test as its `describe` / `context` / `it` / `test` titles, in the plan if there is one. Next to each `it` or `test`, write the expect it will hold, then check each title chain before going on:
+   - The title names what that expect checks (the field, the text or the role), and nothing more (rule 6).
+   - Every action and stub change in the setup is named in a `describe` or `context` above it, and an `it` that checks normal behaviour despite a failure set up above it starts with "still" (rule 4).
+   - Every request, check, field, screen or control it names uses the name from the code or the exact UI text, and stubs are named after what they stand in for (rule 3).
 3. **Write according to the rules.** Each rule is a review check: "Flag" means don't write it, and "Write instead" is what to write.
-4. **Check before you finish.** Run `git diff` on the test files you touched. Check every test you added or changed against every rule in its rules file and fix what you find. Leave untouched tests and out-of-scope files alone. Then report `Test rules: checked <N> files, fixed <M> findings, saw <K> of <T> new tests fail.` If the tests could not be run, end the line with `could not run tests: <reason>` instead of the count of tests seen failing.
+4. **Check before you finish.** Run `git diff` on the test files you touched. Check every test you added or changed against every rule in its rules file and fix what you find, starting with the major rules. Leave untouched tests and out-of-scope files alone. Then report `Test rules: checked <N> files, fixed <M> findings, saw <K> of <T> new tests fail.` If the tests could not be run, end the line with `could not run tests: <reason>` instead of the count of tests seen failing.
 
 ## Existing tests your change touches
 
